@@ -137,8 +137,8 @@ export const ART = {
     house(p, 12, 36, 9, 13); house(p, 28, 36, 9, 14); p.line('M2 37Q24 34 48 37.5', 1.1);
   }],
   // The user's marker: a tall ship in black ink. It stays upright; the middle of its waterline is the spot.
-  tallship: [84, 82, p => {
-    const ink = p.c.ink, hull = 'M10 58Q15 61 22 61H58Q66 60 74 53L72 62Q69 73 62 75H24Q15 72 10 58Z';
+  tallship: [84, 76, p => {
+    const ink = p.c.ink, hull = 'M10 58Q15 61 22 61H58Q66 60 74 54L72 60Q69 68 62 69.5H25Q16 68 10 58Z';
     // [mast x, top, sails as [half width, top, bottom]]
     const masts = [[24, 14, [[6.5, 19, 28], [8.5, 30, 41], [10, 43, 55]]], [42, 5, [[7, 11, 21], [9.5, 23, 36], [11.5, 38, 54]]], [59, 16, [[5.5, 21, 30], [7.5, 32, 42], [8.5, 44, 53]]]];
     // Sails swell towards the bow, on the left.
@@ -152,9 +152,7 @@ export const ART = {
     for (const d of ['M24 12L2 53', 'M42 4L24 14', 'M59 14L42 5', 'M59 14L72 54']) p.line(d, .6, {rough: .15});
     for (const d of [...jibs, ...all]) p.line(d, .6, {fill: ink, rough: .25});
     p.line(hull, 1, {fill: ink, rough: .3});
-    // A pale line of gun ports along the hull.
-    p.x.fillStyle = p.c.land; for (let i = 0; i < 7; i++) p.x.fillRect(22 + i * 6.4, 65 - Math.max(0, i - 4) * .4, 2.4, 2.2);
-    p.line('M4 77q4-3.5 8 0t8 0 8 0 8 0 8 0 8 0 8 0 8 0 8 0', 1.1, {rough: .3});
+    p.line('M4 71.5q4-3.5 8 0t8 0 8 0 8 0 8 0 8 0 8 0 8 0 8 0', 1.1, {rough: .3});
   }],
   spot: [10, 10, p => p.line('M3 5a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0', 1.1, {fill: true, rough: .3})],
 };
