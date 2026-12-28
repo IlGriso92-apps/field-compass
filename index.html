@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Field compass</title>
 <meta name="claude:search" content="A phone compass and GPS readout. Shows a turning compass dial with heading, plus latitude, longitude, altitude and accuracy, with unit switches and a copy button.">
-<meta name="theme-color" content="#f6c800">
+<meta name="theme-color" content="#f6c800" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c3135" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -14,14 +15,14 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Roboto,system
 button,input{font:inherit;color:inherit}
 button{min-height:48px;padding:0 18px;border:2px solid var(--ink);border-radius:8px;background:none;font-weight:600;cursor:pointer}
 :focus-visible{outline:3px solid var(--north);outline-offset:2px}
-.top{background:var(--top);padding:18px 16px 24px;text-align:center}
+.top{background:var(--top);padding:calc(18px + env(safe-area-inset-top,0px)) 16px 24px;text-align:center}
 #deg{font-size:64px;font-weight:800;line-height:1;margin:0}
 #dir{font-size:20px;font-weight:600;margin:4px 0 12px}
 #dialbox{width:min(76vw,340px);margin:auto}
 #dialbox svg{display:block;width:100%}
 #start{background:var(--ink);color:var(--bg);width:min(100%,340px);margin-top:16px}
 #cnote{margin:12px auto 0;max-width:34em}
-main{max-width:560px;margin:auto;padding:20px 16px 40px}
+main{max-width:560px;margin:auto;padding:20px 16px calc(40px + env(safe-area-inset-bottom,0px))}
 dl{margin:0}
 dl div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 dt{color:var(--soft)}dd{margin:0;font-size:24px;font-weight:600;text-align:right}

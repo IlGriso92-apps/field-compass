@@ -1,5 +1,5 @@
 // Opens from the saved copy at once, then refreshes that copy when online.
-const CACHE = 'field-compass-v2';
+const CACHE = 'field-compass-v3';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
