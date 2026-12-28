@@ -1,9 +1,12 @@
 // Opens from the saved copy at once, then refreshes that copy when online.
-const CACHE = 'field-compass-v3';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+// Network requests skip the browser's own cache so updates are never stale.
+const CACHE = 'field-compass-v4';
+const FILES = ['./', 'index.html', 'app.webmanifest', 'compass-192.png', 'compass-512.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE)
+    .then(c => c.addAll(FILES.map(f => new Request(f, {cache: 'reload'}))))
+    .then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
@@ -11,11 +14,15 @@ self.addEventListener('activate', e => {
     .then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
-  const fresh = fetch(e.request).then(async r => {
+  const url = new URL(e.request.url);
+  if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+  const saved = () => caches.open(CACHE).then(c => c.match(e.request, {ignoreSearch: true}));
+  const fresh = fetch(e.request.url, {cache: 'no-cache'}).then(async r => {
     if (r.ok) await (await caches.open(CACHE)).put(e.request, r.clone());
     return r;
   });
   e.waitUntil(fresh.catch(() => {}));
-  e.respondWith(caches.match(e.request, {ignoreSearch: true}).then(hit => hit || fresh));
+  // App settings (colours, icon) come from the network first.
+  if (url.pathname.endsWith('.webmanifest')) e.respondWith(fresh.catch(saved));
+  else e.respondWith(saved().then(hit => hit || fresh));
 });
