@@ -87,7 +87,7 @@ function orient(e){
  if(typeof e.webkitCompassHeading==='number')h=norm(e.webkitCompassHeading+scr);
  else if((e.absolute||e.type==='deviceorientationabsolute')&&e.alpha!==null)h=heading(e.alpha,e.beta,e.gamma,scr);
  if(h===null||!isFinite(h))return;
- if(target===null){shown=h;$('cnote').textContent='If the heading looks wrong, move the phone in a figure of eight.'}
+ if(target===null){shown=h;$('start').hidden=true;$('cnote').textContent='If the heading looks wrong, move the phone in a figure of eight.'}
  target=h;if(!raf)raf=requestAnimationFrame(draw)}
 
 let pos=null;
@@ -113,13 +113,20 @@ function gps(){
   else $('gnote').textContent=first?'No position yet. Turn on location and move outside.':'Signal lost. Showing the last known position.'},
  {enableHighAccuracy:true,maximumAge:0,timeout:30000})}
 async function awake(){try{await navigator.wakeLock?.request('screen')}catch{}}
-let on=false;
-$('start').onclick=async()=>{
- on=true;$('start').hidden=true;gps();awake();$('dir').textContent='Finding north';
- let denied=false;
- try{if(window.DeviceOrientationEvent?.requestPermission)denied=await DeviceOrientationEvent.requestPermission(true)!=='granted'}catch{}
- addEventListener('deviceorientationabsolute',orient);addEventListener('deviceorientation',orient);
- setTimeout(()=>{if(target===null){$('dir').textContent=denied?'Compass blocked':'No compass found';$('cnote').textContent=denied?'Allow motion sensors in the browser’s site settings, then reload.':'This device or browser is not sending compass readings. On Android, try Chrome and check that motion sensors are allowed.'}},4000)};
+let on=false,timer=0;
+// Called from a tap: browsers only show the motion sensor prompt then.
+async function compass(){
+ $('start').hidden=true;$('dir').textContent='Finding north';$('cnote').textContent='';
+ let state='';
+ try{if(window.DeviceOrientationEvent?.requestPermission)state=await DeviceOrientationEvent.requestPermission(true)}catch(e){state=e.name}
+ for(const t of['deviceorientationabsolute','deviceorientation']){removeEventListener(t,orient);addEventListener(t,orient)}
+ clearTimeout(timer);
+ timer=setTimeout(()=>{if(target!==null)return;
+  const no=state&&state!=='granted';
+  $('dir').textContent=no?'Compass blocked':'No compass readings';
+  $('cnote').textContent=(no?'':'This phone may have no compass sensor, or the browser is blocking it. ')+'In Chrome, open Settings > Site settings > Motion sensors and allow them, then try again.';
+  $('start').textContent='Try compass again';$('start').hidden=false},4000)}
+$('start').onclick=async()=>{await compass();if(!on){on=true;gps();awake()}};
 document.addEventListener('visibilitychange',()=>{if(on&&!document.hidden)awake()});
 $('fmt').onclick=()=>{store.dms=!store.dms;save();show()};
 $('unit').onclick=()=>{store.ft=!store.ft;save();show()};
