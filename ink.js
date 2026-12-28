@@ -136,21 +136,25 @@ export const ART = {
     house(p, 4, 35, 9, 9); house(p, 36, 35, 9, 8); p.line('M20 36V13H29V36Z', 1.3, {fill: true}); p.line('M18.5 13L24.5 2L30.5 13Z', 1.3, {fill: true}); p.line('M24.5 18v4', 1.6); p.line('M24.5 36v-6', 2);
     house(p, 12, 36, 9, 13); house(p, 28, 36, 9, 14); p.line('M2 37Q24 34 48 37.5', 1.1);
   }],
-  // The user's marker: a small captain who always stands upright, feet on the spot.
-  captain: [56, 78, p => {
-    const hat = 'M8 21Q14 19 17 13Q20 4 28 4Q36 4 39 13Q42 19 48 21Q40 27 28 26Q16 27 8 21Z', coat = 'M20 36Q28 40 36 36Q43 38 45 47L48 57L41 59L42 64H14L15 59L8 57L11 47Q13 38 20 36Z', legs = 'M19 63H37L36 74H29.5L28 67L26.5 74H20Z';
-    p.x.fillStyle = 'rgba(43,26,13,.3)'; p.x.beginPath(); p.x.ellipse(28, 74, 17, 3.6, 0, 0, 7); p.x.fill();
-    p.edge(hat + coat + legs + 'M19 24V36H37V24Z');
-    p.line(legs, 1.6, {fill: '#2b1a0d', rough: .3});
-    p.line(coat, 2, {fill: '#a31d15', rough: .5});
-    p.line('M24 38L28 48L32 38Z', 1.1, {fill: true, rough: .2}); p.line('M28 48V63', 1.2, {rough: .3});
-    p.line('M14 54L42 54', 2.6, {rough: .3}); p.line('M26 52h4v4h-4Z', 1, {fill: '#d9a94a', rough: .1});
-    p.line('M15 45L15 58M41 45L41 58', 1.1, {rough: .3});
-    p.line('M19 24Q18 38 28 39Q38 38 37 24Z', 1.6, {fill: '#f0d3a2', rough: .3});
-    p.line('M20 31Q22 41 28 41Q34 41 36 31Q32 35 28 33.5Q24 35 20 31Z', 1.1, {fill: '#5b3a1f', rough: .3});
-    p.dot(24, 28.5, 1.3); p.dot(32, 28.5, 1.3);
-    p.line(hat, 2, {fill: '#3a2414', rough: .4}); p.line('M13 21.5Q28 17 43 21.5', 1.2, {rough: .3});
-    p.x.strokeStyle = '#d9a94a'; p.x.lineWidth = 1.5; p.x.beginPath(); p.x.moveTo(13, 20.8); p.x.quadraticCurveTo(28, 15.5, 43, 20.8); p.x.stroke();
+  // The user's marker: a tall ship in black ink. It stays upright; the middle of its waterline is the spot.
+  tallship: [84, 82, p => {
+    const ink = p.c.ink, hull = 'M10 58Q15 61 22 61H58Q66 60 74 53L72 62Q69 73 62 75H24Q15 72 10 58Z';
+    // [mast x, top, sails as [half width, top, bottom]]
+    const masts = [[24, 14, [[6.5, 19, 28], [8.5, 30, 41], [10, 43, 55]]], [42, 5, [[7, 11, 21], [9.5, 23, 36], [11.5, 38, 54]]], [59, 16, [[5.5, 21, 30], [7.5, 32, 42], [8.5, 44, 53]]]];
+    // Sails swell towards the bow, on the left.
+    const sail = (x, [w, a, b]) => `M${x - w + 1} ${a}Q${x} ${a + 1.6} ${x + w - 1} ${a}Q${x + w - 2.5} ${(a + b) / 2} ${x + w} ${b}Q${x} ${b - 3.4} ${x - w} ${b}Q${x - w - 3.5} ${(a + b) / 2} ${x - w + 1} ${a}Z`;
+    const jibs = ['M12 36L3 54L13 53Z', 'M15 28L11.5 35L14.5 51Z'], all = masts.flatMap(([x, , l]) => l.map(k => sail(x, k)));
+    p.edge([hull, ...all, ...jibs, 'M12 59L1 53', ...masts.map(([x, t]) => `M${x} 60V${t - 4}`)].join(''));
+    // Paper behind the rigging keeps the streets from showing through.
+    p.x.fillStyle = p.c.land; p.x.fill(new Path2D('M3 54L24 12L42 3L59 14L70 54L60 62H12Z'));
+    p.line('M13 60L1 53', 1.7, {rough: .2});
+    for (const [x, t] of masts) { p.line(`M${x} 60V${t - 3}`, 1.5, {rough: .2}); p.line(`M${x} ${t - 3}Q${x + 5} ${t - 6} ${x + 9} ${t - 3}Q${x + 6} ${t - 1} ${x} ${t}Z`, .5, {fill: ink, rough: .2}); }
+    for (const d of ['M24 12L2 53', 'M42 4L24 14', 'M59 14L42 5', 'M59 14L72 54']) p.line(d, .6, {rough: .15});
+    for (const d of [...jibs, ...all]) p.line(d, .6, {fill: ink, rough: .25});
+    p.line(hull, 1, {fill: ink, rough: .3});
+    // A pale line of gun ports along the hull.
+    p.x.fillStyle = p.c.land; for (let i = 0; i < 7; i++) p.x.fillRect(22 + i * 6.4, 65 - Math.max(0, i - 4) * .4, 2.4, 2.2);
+    p.line('M4 77q4-3.5 8 0t8 0 8 0 8 0 8 0 8 0 8 0 8 0 8 0', 1.1, {rough: .3});
   }],
   spot: [10, 10, p => p.line('M3 5a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0', 1.1, {fill: true, rough: .3})],
 };

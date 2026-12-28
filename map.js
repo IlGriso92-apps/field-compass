@@ -24,7 +24,7 @@ setTimeout(() => { const a = $('chart').querySelector('.maplibregl-ctrl-attrib')
 map.setMissingStyleImageResolver(id => { if (!id || map.hasImage(id)) return; const d = drawInk(id, colours); if (d) map.addImage(id, d, {pixelRatio: ratio(id)}); });
 
 const el = cls => Object.assign(document.createElement('div'), {className: cls});
-const me = new Marker({element: el('me'), anchor: 'bottom', offset: [0, 3]}), cross = new Marker({element: el('cross')});
+const me = new Marker({element: el('me'), anchor: 'bottom', offset: [0, 5]}), cross = new Marker({element: el('cross')});
 cross.getElement().setAttribute('aria-label', 'Destination');
 
 const feature = (type, coordinates) => ({type: 'Feature', properties: {}, geometry: {type, coordinates}});
@@ -167,7 +167,7 @@ $('rose').onclick = () => {
 $('wipe').onclick = () => $('sure').showModal();
 $('sure').onclose = () => { if ($('sure').returnValue === 'yes') { TRAIL.clear(); sail(); } $('sure').returnValue = ''; };
 
-{ const d = drawInk('art:captain', colours), c = Object.assign(document.createElement('canvas'), {width: d.width, height: d.height}); c.getContext('2d').putImageData(d, 0, 0); me.getElement().append(c); } cross.getElement().innerHTML = SHIP.cross; $('rose').firstElementChild.innerHTML = SHIP.rose;
+{ const d = drawInk('art:tallship', colours), c = Object.assign(document.createElement('canvas'), {width: d.width, height: d.height}); c.getContext('2d').putImageData(d, 0, 0); me.getElement().append(c); } cross.getElement().innerHTML = SHIP.cross; $('rose').firstElementChild.innerHTML = SHIP.rose;
 $('cx').innerHTML = SHIP.cross; $('tiptext').textContent = words.tap;
 $('sureq').textContent = words.wipe; $('cast').textContent = words.cast;
 $('locate').classList.add('on');

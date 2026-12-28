@@ -57,7 +57,7 @@ body{padding-bottom:var(--tabs)!important}
 #badge,#tip{border:3px double var(--ink);box-shadow:0 3px 8px #2d1a0c80}
 #cast{min-height:56px;padding:0 24px;border-color:#d9a94a;box-shadow:0 3px 8px #2d1a0c80}
 #way,#gone{font-size:18px}
-.me{width:40px}.cross{width:44px}
+.me{width:56px}.cross{width:44px}
 #plate{border:5px double var(--ink);box-shadow:0 4px 14px #2d1a0c80}
 #tools button{border:3px double var(--ink);box-shadow:0 3px 8px #2d1a0c80;background:#f0dfb3;color:#2d1a0c}
 #tools .on{color:#a31d15;border-color:#a31d15}
