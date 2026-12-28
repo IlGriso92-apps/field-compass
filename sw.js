@@ -1,6 +1,6 @@
 // Opens from the saved copy at once, then refreshes that copy when online.
 // Network requests skip the browser's own cache so updates are never stale.
-const CACHE = 'field-compass-v8';
+const CACHE = 'field-compass-v9';
 const FILES = ['./', 'index.html', 'ship.css', 'ship.js', 'north.js', 'trail.js', 'quest.js', 'map.css', 'map.js', 'chart.js', 'ink.js', 'life.js', 'seek.js', 'path.js', 'fondamento.woff2', 'maplibre/maplibre-gl.css', 'maplibre/maplibre-gl.mjs', 'maplibre/maplibre-gl-worker.mjs', 'fell.woff2', 'pirata.woff2', 'caslon.woff2', 'app.webmanifest', 'ship-192.png', 'ship-512.png'];
 
 // Map areas already viewed stay available offline, up to a limit.
