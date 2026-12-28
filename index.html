@@ -89,7 +89,7 @@ let target=null,shown=0,raf=0;
 function draw(){
  const d=((target-shown+540)%360+360)%360-180;shown+=Math.abs(d)<.1?d:d*.2;
  $('turn').setAttribute('transform',`rotate(${-shown})`);
- const h=Math.round(norm(shown))%360;$('deg').textContent=h+'°';NAV.facing=norm(shown+decl);quest();dispatchEvent(new Event('turn'));$('dir').textContent=names[Math.round(h/45)%8];
+ const h=Math.round(norm(shown))%360;$('deg').textContent=h+'°';NAV.facing=norm(shown+decl);quest();dispatchEvent(new Event('turn'));$('dir').textContent='';
  raf=Math.abs(d)<.1?0:requestAnimationFrame(draw)}
 function orient(e){
  const scr=screen.orientation?.angle??window.orientation??0;let h=null;
