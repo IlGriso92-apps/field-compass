@@ -1,16 +1,16 @@
 {
   "name": "Field compass",
   "short_name": "Compass",
-  "description": "Compass heading, GPS coordinates and altitude.",
+  "description": "Compass, GPS coordinates and a hand-drawn treasure map.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#071f22",
-  "theme_color": "#0c3135",
+  "background_color": "#1f130b",
+  "theme_color": "#1f130b",
   "icons": [
-    {"src": "compass-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "compass-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-    {"src": "compass-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {"src": "ship-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "ship-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "ship-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
   ]
 }

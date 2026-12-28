@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="en" data-skin="ship"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Field compass</title>
 <meta name="claude:search" content="A phone compass and GPS readout. Shows a turning compass dial with heading, plus latitude, longitude, altitude and accuracy, with unit switches and a copy button.">
 <meta name="theme-color" content="#e4cc97" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1f130b" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="app.webmanifest">
-<link rel="icon" href="compass-192.png">
-<link rel="apple-touch-icon" href="compass-192.png">
+<link rel="icon" href="ship-192.png">
+<link rel="apple-touch-icon" href="ship-192.png">
 <link rel="stylesheet" href="ship.css">
 <link rel="stylesheet" href="map.css">
 <script src="ship.js"></script>
@@ -15,10 +15,9 @@
 <script src="trail.js"></script>
 <script src="quest.js"></script></head><body>
 <section class="top">
-<svg id="rhumb" viewBox="-700 -700 1400 1400" aria-hidden="true"></svg>
 <h1>Field compass</h1>
-<p id="deg">--°</p><p id="dir">Compass off</p>
-<div id="dialbox"><svg id="compass" role="img" aria-label="Compass dial"><g id="face"></g><g id="turn"><g id="dial"></g><g id="spot" hidden></g></g><g id="cap"></g></svg></div>
+<div id="read"><p id="deg">--°</p><p id="dir">Compass off</p></div>
+<div id="dialbox"><svg id="rhumb" class="lines" viewBox="-700 -700 1400 1400" aria-hidden="true"></svg><svg id="compass" role="img" aria-label="Compass dial"><g id="face"></g><g id="turn"><g id="dial"></g><g id="spot" hidden></g></g><g id="cap"></g></svg></div>
 <button id="quest" hidden><b></b><span></span></button>
 <button id="start">Start compass and GPS</button>
 <p id="cnote" role="status"></p>
@@ -42,10 +41,17 @@
 <section id="view" aria-label="Map" hidden>
 <div id="chart"></div><div id="paper"></div>
 <div id="tools"><button id="rose" aria-label="Turn the map the way you face"><span></span></button><button id="locate" aria-label="Centre on my position"><svg viewBox="0 0 28 28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="14" cy="14" r="7.5"/><path d="M14 2V6.5M14 21.5V26M2 14H6.5M21.5 14H26"/><circle cx="14" cy="14" r="2" fill="currentColor"/></svg></button></div>
-<div id="plate"><div id="tell"><svg id="hand" viewBox="-24 -24 48 48" aria-hidden="true" hidden><path d="M0-21 13 17 0 9-13 17Z" fill="var(--north)" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/></svg><div role="status"><p id="leg"></p><p id="way"></p></div></div>
-<p id="fail" role="status" hidden></p>
-<div class="acts"><button id="cast">Set sail</button><button id="mark">Mark the X</button><button id="unmark">Remove</button></div>
+<div id="dock"><button id="cast">Start GPS</button>
+<button id="badge" aria-expanded="false" aria-controls="plate"><svg id="hand" viewBox="-24 -24 48 48" aria-hidden="true" hidden><path d="M0-21 13 17 0 9-13 17Z" fill="var(--north)" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/></svg><span id="cx" aria-hidden="true"></span><b id="leg"></b></button></div>
+<div id="tip" role="status" hidden><span id="tiptext"></span><button id="stop">Cancel</button></div>
+<div id="plate" role="dialog" aria-labelledby="ptitle" hidden>
+<header><div><h2 id="ptitle"></h2><p id="way"></p></div><button id="shut" aria-label="Close"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 4 18 18M18 4 4 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></header>
+<form id="seek" role="search"><input id="q" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="words" maxlength="120" placeholder="Search a landmark or address" aria-label="Search a landmark or address"></form>
+<p id="note" role="status" hidden></p><ul id="hits" hidden></ul>
+<div id="by" role="group" aria-label="Path to the treasure"><button id="foot">On foot</button><button id="car">By car</button><p id="path" role="status"></p></div>
+<div class="acts"><button id="mark"></button><button id="unmark">Remove</button></div>
 <div class="acts log2"><span id="gone"></span><button id="wipe">Clear trail</button></div></div>
+<p id="fail" role="status" hidden></p>
 </section>
 <dialog id="sure" aria-labelledby="sureq"><form method="dialog"><p id="sureq"></p><div class="acts"><button value="no">Keep it</button><button value="yes">Clear trail</button></div></form></dialog>
 <nav id="tabs" aria-label="Views"><button id="tab-compass" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 5 15 12 12 19 9 12Z" fill="currentColor"/></svg>Compass</button><button id="tab-map"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M2.5 6 8.5 3.5 15.5 6 21.5 3.5V18L15.5 20.5 8.5 18 2.5 20.5Z"/><path d="M6 14 8 12M10.5 11.5 12.5 12.5M15 9 18.5 12.5M18.5 9 15 12.5"/></svg>Map</button></nav>
@@ -73,10 +79,10 @@ window.NAV={pos:null,facing:null,on:false,far:m=>store.ft?(m<300?Math.round(m*3.
 let decl=0;
 // The X on the dial, and the line under it.
 function quest(){
- const at=QUEST.at,w=SHIP.words,q=$('quest');q.hidden=!at;$('spot').toggleAttribute('hidden',!at||!pos||QUEST.found);if(!at)return;
+ const at=QUEST.at,w=SHIP.words,q=$('quest');q.hidden=!at||!NAV.on;$('spot').toggleAttribute('hidden',!at||!pos||QUEST.found);if(!at)return;
  let a=w.set,b=NAV.on?'Waiting for your position.':w.start;
  if(pos){const k=QUEST.way(pos,NAV.facing);$('spot').setAttribute('transform',`rotate(${k.bearing-decl})`);
-  a=QUEST.found?w.found:NAV.far(k.metres)+' to the treasure';b=QUEST.found?w.foundSub:NAV.compass(k.bearing)+k.turn}
+  a=QUEST.found?w.found:NAV.far(k.metres)+' to '+(QUEST.name||'the treasure');b=QUEST.found?w.foundSub:NAV.compass(k.bearing)+k.turn}
  const[x,y]=q.children;if(x.textContent!==a)x.textContent=a;if(y.textContent!==b)y.textContent=b}
 addEventListener('quest',quest);
 let target=null,shown=0,raf=0;
@@ -90,7 +96,7 @@ function orient(e){
  if(typeof e.webkitCompassHeading==='number')h=norm(e.webkitCompassHeading+scr);
  else if((e.absolute||e.type==='deviceorientationabsolute')&&e.alpha!==null)h=heading(e.alpha,e.beta,e.gamma,scr);
  if(h===null||!isFinite(h))return;
- if(target===null){shown=h;$('start').hidden=true;$('cnote').textContent='If the heading looks wrong, move the phone in a figure of eight.'}
+ if(target===null){shown=h;$('start').hidden=true;$('cnote').textContent=''}
  target=h;if(!raf)raf=requestAnimationFrame(draw)}
 
 let pos=null;

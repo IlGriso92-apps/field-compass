@@ -30,6 +30,7 @@ class Pen {
     }
     x.globalAlpha = 1;
   }
+  edge(d) { const x = this.x; x.strokeStyle = this.c.land; x.lineWidth = 7; x.stroke(new Path2D(d)); }
   dot(px, py, r) { this.x.fillStyle = this.c.ink; this.x.beginPath(); this.x.arc(px, py, r, 0, 7); this.x.fill(); }
   // Tapering body along a curve: tentacles, necks and coils. marks = 'suckers' or 'scales'.
   limb(d, w0, w1, marks) {
@@ -135,6 +136,11 @@ export const ART = {
     house(p, 4, 35, 9, 9); house(p, 36, 35, 9, 8); p.line('M20 36V13H29V36Z', 1.3, {fill: true}); p.line('M18.5 13L24.5 2L30.5 13Z', 1.3, {fill: true}); p.line('M24.5 18v4', 1.6); p.line('M24.5 36v-6', 2);
     house(p, 12, 36, 9, 13); house(p, 28, 36, 9, 14); p.line('M2 37Q24 34 48 37.5', 1.1);
   }],
+  // The user's marker, pointing up. A paper edge makes it stand out from the streets.
+  needle: [56, 80, p => {
+    const d = 'M28 4L50 72L28 58L6 72Z'; p.edge(d); p.line(d, 2, {fill: true}); p.line('M28 6L50 72L28 58Z', 1.2, {fill: '#a31d15'}); p.line('M28 5V58', 1.2);
+    for (let i = 0; i < 9; i++) p.line(`M${26.5 - i * .3} ${20 + i * 4.6}l${-2 - i * 1.250} ${5 + i * .4}`, .75);
+  }],
   spot: [10, 10, p => p.line('M3 5a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0', 1.1, {fill: true, rough: .3})],
 };
 // Repeating textures: [size, draw]. Marks keep clear of the edges so tiles join invisibly.
@@ -149,7 +155,7 @@ const TILE = {
   hatch: [96, (p, r) => { for (let i = 0; i < 16; i++) { const o = i * 6 + (r() - .5) * 1.6, w = .6 + r() * .35, s = r() * 1e6 | 0; for (const k of [-96, 0]) { p.r = random(s); p.line(`M${o + k} 97L${o + k + 98}-1`, w, {rough: .5, ends: false, alpha: .75}); } } }],
 };
 // Strokes for lines on the map: [height of the band the pen wanders in, thickness, waver, pen lifts]
-const STROKE = {pen: [7, 1.25, 1.1], fine: [6, .8, 1], bold: [8, 2.1, 1.1], ripple: [6, .85, 1.1, 5], path: [6, 1.2, .8, 24], border: [8, 1.6, .7, 12], river: [8, 1.7, 1.4], trail: [9, 3.3, .8, 13], rail: [12, 1, .5]};
+const STROKE = {pen: [7, 1.25, 1.1], fine: [6, .8, 1], bold: [8, 2.1, 1.1], ripple: [6, .85, 1.1, 5], path: [6, 1.2, .8, 24], border: [8, 1.6, .7, 12], river: [8, 1.7, 1.4], route: [9, 3.6, .8, 13], steps: [20, 0, 0], rail: [12, 1, .5]};
 export const band = id => STROKE[id][0];
 // Textures are kept at 2x to save memory; drawings are sharper.
 export const ratio = id => id.startsWith('tile') ? 2 : 3;
@@ -160,9 +166,11 @@ export function drawInk(id, c) {
   else if (kind === 'tile' && TILE[name]) { const [w, f] = TILE[name]; size(w, w); f(new Pen(x, c, seed), r); }
   else if (kind === 'line' && STROKE[name]) {
     const [h, w, amp, lifts] = STROKE[name], W = 360; size(W, h);
-    const u = waver(r, W), t = waver(r, W); x.strokeStyle = name === 'trail' ? c.trail : c.ink; x.lineCap = 'round';
-    const gaps = lifts ? Array.from({length: lifts}, (_, i) => [(i + .5) * W / lifts, name === 'path' || name === 'trail' || name === 'border' ? W / lifts * .2 : 4 + r() * 10]) : [];
-    for (let i = -3; i < W + 3; i += 1) {
+    const u = waver(r, W), t = waver(r, W); x.strokeStyle = name === 'route' ? c.mark : c.ink; x.lineCap = 'round';
+    const gaps = lifts ? Array.from({length: lifts}, (_, i) => [(i + .5) * W / lifts, name === 'path' || name === 'route' || name === 'border' ? W / lifts * .2 : 4 + r() * 10]) : [];
+    // Boot prints, left and right in turn.
+    if (name === 'steps') { x.fillStyle = c.ink; for (let i = 0; i < 20; i++) { x.save(); x.translate(i * 18 + 9, h / 2 + (i % 2 ? 4.4 : -4.4) + (r() - .5)); x.rotate((i % 2 ? .12 : -.12) + (r() - .5) * .16); x.beginPath(); x.ellipse(2.6, 0, 4.3, 2.7, 0, 0, 7); x.fill(); x.beginPath(); x.ellipse(-4.7, 0, 2.1, 2, 0, 0, 7); x.fill(); x.restore(); } }
+    else for (let i = -3; i < W + 3; i += 1) {
       if (gaps.some(([g, s]) => Math.abs(i - g) < s)) continue;
       x.lineWidth = Math.max(.4, w * (1 + .35 * t(i * 1))); x.beginPath(); x.moveTo(i, h / 2 + u(i) * amp); x.lineTo(i + 1, h / 2 + u(i + 1) * amp); x.stroke();
     }

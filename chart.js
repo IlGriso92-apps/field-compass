@@ -50,8 +50,10 @@ export function chartStyle(c) {
     pen('rail', 'transportation', 'rail', {minzoom: 11, filter: road('rail', 'transit')}, {'line-opacity': .8}),
     pen('ferry', 'transportation', 'path', {minzoom: 8, filter: is('ferry')}, {'line-opacity': .7}),
     {id: 'accuracy', type: 'fill', source: 'accuracy', paint: {'fill-color': c.ink, 'fill-opacity': .1}},
-    {id: 'trail-halo', type: 'line', source: 'trail', layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {'line-color': c.land, 'line-width': 8, 'line-opacity': .8, 'line-blur': 2}},
-    {id: 'trail', type: 'line', source: 'trail', layout: {'line-join': 'round'}, paint: {'line-pattern': 'line:trail', 'line-width': band('trail')}},
+    {id: 'trail-halo', type: 'line', source: 'trail', layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {'line-color': c.land, 'line-width': 16, 'line-opacity': .5, 'line-blur': 5}},
+    {id: 'trail', type: 'line', source: 'trail', layout: {'line-join': 'round'}, paint: {'line-pattern': 'line:steps', 'line-width': band('steps')}},
+    {id: 'route-halo', type: 'line', source: 'route', layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {'line-color': c.land, 'line-width': 9, 'line-opacity': .85, 'line-blur': 2}},
+    {id: 'route', type: 'line', source: 'route', layout: {'line-join': 'round'}, paint: {'line-pattern': 'line:route', 'line-width': band('route')}},
     {id: 'course', type: 'line', source: 'course', layout: {'line-cap': 'round'}, paint: {'line-color': c.mark, 'line-width': 4, 'line-dasharray': [.01, 2.2]}},
     // Names win over sea creatures when space is short.
     {id: 'life', type: 'symbol', source: 'life', layout: {'icon-image': ['get', 'img'], 'icon-size': ['get', 'size'], 'icon-padding': 4}, paint: {'icon-opacity': .92}},
@@ -68,5 +70,5 @@ export function chartStyle(c) {
     L('country', 'symbol', 'place', {maxzoom: 7.5, filter: is('country'), ...text({'text-size': z(1, 14, 7, 38), 'text-letter-spacing': .18, 'text-transform': 'uppercase'})}),
   ];
   const empty = {type: 'geojson', data: {type: 'FeatureCollection', features: []}};
-  return {version: 8, sources: {osm: {type: 'vector', url: 'https://tiles.openfreemap.org/planet'}, accuracy: empty, trail: empty, course: empty, life: empty}, layers};
+  return {version: 8, sources: {osm: {type: 'vector', url: 'https://tiles.openfreemap.org/planet'}, accuracy: empty, trail: empty, course: empty, route: empty, life: empty}, layers};
 }

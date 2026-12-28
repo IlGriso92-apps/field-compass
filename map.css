@@ -16,19 +16,33 @@ body{padding-bottom:var(--tabs)!important}
 #tools svg{display:block;width:28px}
 #rose span{display:block}#rose svg{width:46px}
 #tools .on{color:var(--north);border-color:var(--north)}
-#plate{position:absolute;left:12px;right:12px;bottom:12px;max-width:520px;margin:auto;padding:12px 14px;background:var(--panel);color:var(--ink);display:grid;gap:10px}
-#tell{display:flex;align-items:center;gap:12px}
-#hand{width:46px;height:46px;flex:none}
-#leg,#way,#fail,#sureq{margin:0}
-#way,#gone{color:var(--soft)}
-#cast{background:var(--btn,var(--ink));color:light-dark(#fff,#fff)}
+#dock{position:absolute;left:18px;right:18px;bottom:18px;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}
+#dock button{pointer-events:auto}
+#badge{margin-left:auto;min-height:62px;min-width:62px;border-radius:31px;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--panel);color:var(--ink)}
+#hand{width:38px;height:38px;flex:none}#cx svg{display:block;width:36px}
+#badge b{padding-right:8px}
+#tip{position:absolute;left:18px;right:18px;bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 6px 6px 14px;background:var(--panel);color:var(--ink)}
+#tip button{flex:none}
+#fail{position:absolute;left:18px;right:18px;top:40%;padding:14px;background:var(--panel);text-align:center}
+#plate{position:absolute;left:12px;right:12px;bottom:12px;z-index:3;max-width:520px;max-height:calc(100% - 24px);margin:auto;padding:12px 14px;background:var(--panel);color:var(--ink);display:flex;flex-direction:column;gap:10px}
+#plate>*{flex:none}
+#plate header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+#shut{border:0;min-width:48px;margin:-6px -8px 0 0;padding:0;display:grid;place-items:center}#shut svg{width:22px}
+#way,#fail,#sureq,#note{margin:0}
+#q{margin:0;height:50px;border-radius:0;appearance:none}
+#hits{flex:0 1 auto;min-height:60px;overflow-y:auto;overscroll-behavior:contain;list-style:none;margin:0;padding:0}
+#hits button{display:grid;grid-template-columns:1fr auto;gap:0 10px;width:100%;min-height:56px;padding:7px 2px;border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:left;line-height:1.2}
+#hits b{font-weight:400;font-size:20px}#hits i{font-style:normal;color:var(--north)}#hits span{grid-column:1/-1;font-size:16px;color:var(--soft)}
+.busy .acts,.busy #by,.busy header p{display:none}
+#way,#gone,#note{color:var(--soft)}
+#cast{background:var(--btn,var(--ink));color:#f6e6bf}
 .acts{display:flex;gap:10px;align-items:center}
 .acts button{flex:1;min-height:48px}
 .log2{justify-content:space-between;border-top:1px solid var(--line);padding-top:8px}
 .log2 button{flex:none;border:0;padding:0 4px;text-decoration:underline;text-underline-offset:3px}
 .log2 button:disabled{opacity:.45;text-decoration:none}
 .marking .maplibregl-canvas-container{cursor:crosshair}
-.me{pointer-events:none}.me svg,.cross svg{display:block;width:100%}
+.me{pointer-events:none}.me canvas,.cross svg{display:block;width:100%}
 #sure{border:3px solid var(--ink);background:var(--panel);color:var(--ink);padding:20px;width:min(88vw,360px)}
 #sure::backdrop{background:#0009}
 #sureq{font-size:20px;margin-bottom:16px}
@@ -38,9 +52,12 @@ body{padding-bottom:var(--tabs)!important}
 #view .maplibregl-ctrl-attrib-button{min-height:0;border:0;padding:0}
 
 [data-skin=ship]{
-#leg{font:400 32px/1.05 Pirata,Fell,serif}
+#badge b{font:400 26px/1 Pirata,Fell,serif}
+#ptitle{font-size:29px;overflow-wrap:anywhere}
+#badge,#tip{border:3px double var(--ink);box-shadow:0 3px 8px #2d1a0c80}
+#cast{min-height:56px;padding:0 24px;border-color:#d9a94a;box-shadow:0 3px 8px #2d1a0c80}
 #way,#gone{font-size:18px}
-.me{width:44px}.cross{width:44px}
+.me{width:40px}.cross{width:44px}
 #plate{border:5px double var(--ink);box-shadow:0 4px 14px #2d1a0c80}
 #tools button{border:3px double var(--ink);box-shadow:0 3px 8px #2d1a0c80;background:#f0dfb3;color:#2d1a0c}
 #tools .on{color:#a31d15;border-color:#a31d15}
@@ -54,3 +71,7 @@ body{padding-bottom:var(--tabs)!important}
 }
 @media (prefers-color-scheme:dark){[data-skin=ship] #view .maplibregl-canvas{filter:brightness(.82) saturate(.95)}}
 .me{z-index:2}.cross{z-index:1}
+#by{display:grid;grid-template-columns:1fr 1fr;gap:0}
+#by button{min-height:46px;border-radius:0}#by button+button{border-left:0}
+#by [aria-pressed=true]{background:var(--ink);color:var(--panel)}
+#path{grid-column:1/-1;margin:8px 0 0}

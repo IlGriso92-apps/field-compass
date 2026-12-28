@@ -1,7 +1,7 @@
 // The marked X. Shared by the compass and the map, and kept on this phone.
 const QUEST = {
-  at: null, found: false,
-  set(p) { this.at = p; this.found = false; try { p ? localStorage.fieldGoal = JSON.stringify(p) : delete localStorage.fieldGoal; } catch {} dispatchEvent(new Event('quest')); },
+  at: null, name: '', found: false,
+  set(p, name = '') { this.at = p; this.name = p ? name : ''; this.found = false; try { if (p) { localStorage.fieldGoal = JSON.stringify(p); localStorage.fieldGoalName = this.name; } else { delete localStorage.fieldGoal; delete localStorage.fieldGoalName; } } catch {} dispatchEvent(new Event('quest')); },
   // Called with each new position. Arriving buzzes once; leaving again brings the course back.
   check(p) {
     if (!this.at) return;
@@ -17,4 +17,4 @@ const QUEST = {
     return {metres, bearing, turn};
   },
 };
-try { const p = JSON.parse(localStorage.fieldGoal || 'null'); if (Array.isArray(p) && p.every(Number.isFinite)) QUEST.at = p; } catch {}
+try { const p = JSON.parse(localStorage.fieldGoal || 'null'); if (Array.isArray(p) && p.every(Number.isFinite)) { QUEST.at = p; QUEST.name = localStorage.fieldGoalName || ''; } } catch {}
