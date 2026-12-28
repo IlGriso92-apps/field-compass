@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en" data-skin="ship"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Field compass</title>
 <meta name="claude:search" content="A phone compass and GPS readout. Shows a turning compass dial with heading, plus latitude, longitude, altitude and accuracy, with unit switches and a copy button.">
@@ -8,14 +8,18 @@
 <link rel="manifest" href="app.webmanifest">
 <link rel="icon" href="compass-192.png">
 <link rel="apple-touch-icon" href="compass-192.png">
-<link rel="stylesheet" href="themes.css">
-<script src="themes.js"></script></head><body>
+<link rel="stylesheet" href="ship.css">
+<link rel="stylesheet" href="map.css">
+<script src="ship.js"></script>
+<script src="north.js"></script>
+<script src="trail.js"></script>
+<script src="quest.js"></script></head><body>
 <section class="top">
 <svg id="rhumb" viewBox="-700 -700 1400 1400" aria-hidden="true"></svg>
-<button id="menu" aria-label="Settings" aria-haspopup="dialog"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 7H25M3 14H25M3 21H25" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
 <h1>Field compass</h1>
 <p id="deg">--°</p><p id="dir">Compass off</p>
-<div id="dialbox"><svg id="compass" role="img" aria-label="Compass dial"><g id="face"></g><g id="dial"></g><g id="cap"></g></svg></div>
+<div id="dialbox"><svg id="compass" role="img" aria-label="Compass dial"><g id="face"></g><g id="turn"><g id="dial"></g><g id="spot" hidden></g></g><g id="cap"></g></svg></div>
+<button id="quest" hidden><b></b><span></span></button>
 <button id="start">Start compass and GPS</button>
 <p id="cnote" role="status"></p>
 </section>
@@ -33,29 +37,26 @@
 <label for="off">Altitude correction, in metres</label>
 <input id="off" type="text" inputmode="text" placeholder="0" autocomplete="off">
 <p class="hint">Phone GPS altitude can differ from height above sea level by tens of metres. At a place whose altitude you know, enter the difference here (for example -25). It is remembered.</p>
-<p class="hint">Heading is measured from magnetic north. Keep away from metal, magnets and magnetic cases.</p>
+<p class="hint">The dial shows magnetic north, like a real compass. The map and the X are corrected to true north. Keep away from metal, magnets and magnetic cases.</p>
 </main>
-<dialog id="settings" aria-labelledby="stitle"><header><h2 id="stitle">Settings</h2><button id="close" aria-label="Close settings"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 3 19 19M19 3 3 19" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button></header>
-<fieldset id="themes"><legend>Theme</legend></fieldset></dialog>
+<section id="view" aria-label="Map" hidden>
+<div id="chart"></div><div id="paper"></div>
+<div id="tools"><button id="rose" aria-label="Turn the map the way you face"><span></span></button><button id="locate" aria-label="Centre on my position"><svg viewBox="0 0 28 28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="14" cy="14" r="7.5"/><path d="M14 2V6.5M14 21.5V26M2 14H6.5M21.5 14H26"/><circle cx="14" cy="14" r="2" fill="currentColor"/></svg></button></div>
+<div id="plate"><div id="tell"><svg id="hand" viewBox="-24 -24 48 48" aria-hidden="true" hidden><path d="M0-21 13 17 0 9-13 17Z" fill="var(--north)" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/></svg><div role="status"><p id="leg"></p><p id="way"></p></div></div>
+<p id="fail" role="status" hidden></p>
+<div class="acts"><button id="cast">Set sail</button><button id="mark">Mark the X</button><button id="unmark">Remove</button></div>
+<div class="acts log2"><span id="gone"></span><button id="wipe">Clear trail</button></div></div>
+</section>
+<dialog id="sure" aria-labelledby="sureq"><form method="dialog"><p id="sureq"></p><div class="acts"><button value="no">Keep it</button><button value="yes">Clear trail</button></div></form></dialog>
+<nav id="tabs" aria-label="Views"><button id="tab-compass" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 5 15 12 12 19 9 12Z" fill="currentColor"/></svg>Compass</button><button id="tab-map"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M2.5 6 8.5 3.5 15.5 6 21.5 3.5V18L15.5 20.5 8.5 18 2.5 20.5Z"/><path d="M6 14 8 12M10.5 11.5 12.5 12.5M15 9 18.5 12.5M18.5 9 15 12.5"/></svg>Map</button></nav>
 <script>
 {
 const $=i=>document.getElementById(i),R=Math.PI/180,norm=d=>((d%360)+360)%360;
 const names=['North','North-east','East','South-east','South','South-west','West','North-west'];
 let store={};try{store=JSON.parse(localStorage.fieldCompass||'{}')||{}}catch{}
 const save=()=>{try{localStorage.fieldCompass=JSON.stringify(store)}catch{}};
-// Themes
-function skin(name){
- const t=THEMES[name];document.documentElement.dataset.skin=name;
- $('compass').setAttribute('viewBox',t.view);
- $('face').innerHTML=t.face('m');$('dial').innerHTML=t.dial();$('cap').innerHTML=t.cap('m');
- document.querySelectorAll('meta[name=theme-color]').forEach((m,i)=>m.content=t.bar[i])}
-const current=document.documentElement.dataset.skin;
-$('themes').insertAdjacentHTML('beforeend',Object.entries(THEMES).map(([k,t])=>`<label><svg viewBox="${t.view}" style="${t.preview||''}" aria-hidden="true">${t.face('p-'+k)}${t.dial()}${t.cap('p-'+k)}</svg><span><b>${t.name}</b><small>${t.about}</small></span><input type="radio" name="theme" id="theme-${k}" value="${k}"${k===current?' checked':''}></label>`).join(''));
-$('themes').onchange=e=>{store.theme=e.target.value;save();skin(store.theme)};
-$('menu').onclick=()=>$('settings').showModal();
-$('close').onclick=()=>$('settings').close();
-$('settings').onclick=e=>{if(e.target===$('settings')&&e.clientX>$('settings').getBoundingClientRect().right)$('settings').close()};
-skin(current);
+$('compass').setAttribute('viewBox',SHIP.view);
+$('face').innerHTML=SHIP.face('m');$('dial').innerHTML=SHIP.dial();$('cap').innerHTML=SHIP.cap('m');$('spot').innerHTML=SHIP.spot;
 $('rhumb').innerHTML=Array.from({length:32},(_,i)=>`<path d="M0 0V-700" transform="rotate(${i*11.25})" stroke="var(--rhumb)" stroke-width="${i%4?.7:1.3}"/>`).join('');
 
 // Direction the user faces, whether the phone is flat or upright, in any screen rotation.
@@ -66,11 +67,23 @@ function heading(al,be,ga,scr){
  const zx=C(a)*S(g)+S(a)*S(b)*C(g),zy=S(a)*S(g)-C(a)*S(b)*C(g);
  return norm(Math.atan2(yx*C(t)+xx*S(t)-zx,yy*C(t)+xy*S(t)-zy)/R)}
 window.heading=heading;
+// What the map view needs from here.
+// facing is measured from true north, as maps are; the dial itself shows magnetic north.
+window.NAV={pos:null,facing:null,on:false,far:m=>store.ft?(m<300?Math.round(m*3.28084)+' ft':(m/1609.344).toFixed(m<16000?1:0)+' mi'):m<995?Math.round(m)+' m':(m/1000).toFixed(m<1e4?1:0)+' km',compass:b=>names[Math.round(b/45)%8],start:()=>$('start').onclick()};
+let decl=0;
+// The X on the dial, and the line under it.
+function quest(){
+ const at=QUEST.at,w=SHIP.words,q=$('quest');q.hidden=!at;$('spot').toggleAttribute('hidden',!at||!pos||QUEST.found);if(!at)return;
+ let a=w.set,b=NAV.on?'Waiting for your position.':w.start;
+ if(pos){const k=QUEST.way(pos,NAV.facing);$('spot').setAttribute('transform',`rotate(${k.bearing-decl})`);
+  a=QUEST.found?w.found:NAV.far(k.metres)+' to the treasure';b=QUEST.found?w.foundSub:NAV.compass(k.bearing)+k.turn}
+ const[x,y]=q.children;if(x.textContent!==a)x.textContent=a;if(y.textContent!==b)y.textContent=b}
+addEventListener('quest',quest);
 let target=null,shown=0,raf=0;
 function draw(){
  const d=((target-shown+540)%360+360)%360-180;shown+=Math.abs(d)<.1?d:d*.2;
- $('dial').setAttribute('transform',`rotate(${-shown})`);
- const h=Math.round(norm(shown))%360;$('deg').textContent=h+'°';$('dir').textContent=names[Math.round(h/45)%8];
+ $('turn').setAttribute('transform',`rotate(${-shown})`);
+ const h=Math.round(norm(shown))%360;$('deg').textContent=h+'°';NAV.facing=norm(shown+decl);quest();dispatchEvent(new Event('turn'));$('dir').textContent=names[Math.round(h/45)%8];
  raf=Math.abs(d)<.1?0:requestAnimationFrame(draw)}
 function orient(e){
  const scr=screen.orientation?.angle??window.orientation??0;let h=null;
@@ -97,7 +110,7 @@ function gps(){
  if(!isSecureContext||!navigator.geolocation){$('gnote').textContent='GPS needs this page to be opened from an https:// address.';return}
  $('gnote').textContent='Finding satellites. Go outside for the best result.';
  let first=true;
- navigator.geolocation.watchPosition(p=>{pos=p.coords;first=false;
+ navigator.geolocation.watchPosition(p=>{NAV.pos=pos=p.coords;first=false;decl=declination(pos.latitude,pos.longitude);if(target!==null)NAV.facing=norm(shown+decl);QUEST.check(pos);quest();TRAIL.add(pos.longitude,pos.latitude,pos.accuracy,pos.speed,Date.now());dispatchEvent(new Event('fix'));
   $('gnote').textContent=pos.altitude==null?'Position found. Altitude needs a clear view of the sky.':'Live, updated '+new Date(p.timestamp).toLocaleTimeString();show()},
  e=>{if(e.code===1){$('gnote').textContent='Location is blocked. Allow it in the browser’s site settings, then reload.'}
   else $('gnote').textContent=first?'No position yet. Turn on location and move outside.':'Signal lost. Showing the last known position.'},
@@ -116,13 +129,23 @@ async function compass(){
   $('dir').textContent=no?'Compass blocked':'No compass readings';
   $('cnote').textContent=(no?'':'This phone may have no compass sensor, or the browser is blocking it. ')+'In Chrome, open Settings > Site settings > Motion sensors and allow them, then try again.';
   $('start').textContent='Try compass again';$('start').hidden=false},4000)}
-$('start').onclick=async()=>{await compass();if(!on){on=true;gps();awake()}};
+$('start').onclick=async()=>{await compass();if(!on){NAV.on=on=true;quest();dispatchEvent(new Event('voyage'));gps();awake()}};
 document.addEventListener('visibilitychange',()=>{if(on&&!document.hidden)awake()});
 $('fmt').onclick=()=>{store.dms=!store.dms;save();show()};
-$('unit').onclick=()=>{store.ft=!store.ft;save();show()};
+$('unit').onclick=()=>{store.ft=!store.ft;save();show();quest()};
 $('off').value=store.off??'';$('off').oninput=e=>{store.off=e.target.value;save();show()};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(pos.latitude.toFixed(6)+', '+pos.longitude.toFixed(6));$('copy').textContent='Copied'}catch{$('copy').textContent='Copy failed'}setTimeout(()=>$('copy').textContent='Copy coordinates',1500)};
-show();
+show();quest();
+// Views. The map's code loads only when the map is first opened.
+let chart=null;
+async function open(map){
+ $('view').hidden=!map;document.documentElement.classList.toggle('mapped',map);
+ $('tab-map').toggleAttribute('aria-current',map);$('tab-compass').toggleAttribute('aria-current',!map);
+ store.map=map;save();if(!map)return;
+ try{chart??=import('./map.js');(await chart).shown();$('fail').hidden=true}
+ catch(e){console.error(e);chart=null;$('fail').hidden=false;$('fail').textContent='The map could not load. Check your connection, then tap Map again.'}}
+$('quest').onclick=$('tab-map').onclick=()=>open(true);$('tab-compass').onclick=()=>open(false);
+if(store.map)open(true);
 if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script></body></html>

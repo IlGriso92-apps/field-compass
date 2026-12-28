@@ -1,0 +1,56 @@
+/* Map view and the tab bar. Colours come from the theme blocks in ship.css. */
+@import url(maplibre/maplibre-gl.css);
+:root{--tabs:calc(58px + env(safe-area-inset-bottom,0px))}
+body{padding-bottom:var(--tabs)!important}
+.mapped,.mapped body{overflow:hidden}
+#tabs{position:fixed;inset:auto 0 0;z-index:5;height:var(--tabs);padding-bottom:env(safe-area-inset-bottom,0px);display:grid;grid-template-columns:1fr 1fr;background:var(--panel);border-top:2px solid var(--ink)}
+#tabs button{min-height:0;border:0;border-radius:0;padding:0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:18px;color:var(--soft)}
+#tabs svg{width:26px}
+#tabs [aria-current]{color:var(--ink);box-shadow:inset 0 5px var(--north)}
+#view{position:fixed;inset:0 0 var(--tabs);z-index:4;background:var(--bg);overflow:hidden}
+#chart,#paper{position:absolute;inset:0}
+#chart{font:inherit}
+#paper{pointer-events:none}
+#tools{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top,0px));display:grid;gap:10px;justify-items:center}
+#tools button{width:54px;height:54px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--panel)}
+#tools svg{display:block;width:28px}
+#rose span{display:block}#rose svg{width:46px}
+#tools .on{color:var(--north);border-color:var(--north)}
+#plate{position:absolute;left:12px;right:12px;bottom:12px;max-width:520px;margin:auto;padding:12px 14px;background:var(--panel);color:var(--ink);display:grid;gap:10px}
+#tell{display:flex;align-items:center;gap:12px}
+#hand{width:46px;height:46px;flex:none}
+#leg,#way,#fail,#sureq{margin:0}
+#way,#gone{color:var(--soft)}
+#cast{background:var(--btn,var(--ink));color:light-dark(#fff,#fff)}
+.acts{display:flex;gap:10px;align-items:center}
+.acts button{flex:1;min-height:48px}
+.log2{justify-content:space-between;border-top:1px solid var(--line);padding-top:8px}
+.log2 button{flex:none;border:0;padding:0 4px;text-decoration:underline;text-underline-offset:3px}
+.log2 button:disabled{opacity:.45;text-decoration:none}
+.marking .maplibregl-canvas-container{cursor:crosshair}
+.me{pointer-events:none}.me svg,.cross svg{display:block;width:100%}
+#sure{border:3px solid var(--ink);background:var(--panel);color:var(--ink);padding:20px;width:min(88vw,360px)}
+#sure::backdrop{background:#0009}
+#sureq{font-size:20px;margin-bottom:16px}
+#view .maplibregl-ctrl-bottom-left{bottom:auto;top:calc(6px + env(safe-area-inset-top,0px));left:6px;max-width:calc(100% - 90px)}
+#view .maplibregl-ctrl-attrib{font:12px/1.4 Roboto,system-ui,sans-serif;color:#222}
+#view .maplibregl-ctrl-attrib a{color:#222}
+#view .maplibregl-ctrl-attrib-button{min-height:0;border:0;padding:0}
+
+[data-skin=ship]{
+#leg{font:400 32px/1.05 Pirata,Fell,serif}
+#way,#gone{font-size:18px}
+.me{width:44px}.cross{width:44px}
+#plate{border:5px double var(--ink);box-shadow:0 4px 14px #2d1a0c80}
+#tools button{border:3px double var(--ink);box-shadow:0 3px 8px #2d1a0c80;background:#f0dfb3;color:#2d1a0c}
+#tools .on{color:#a31d15;border-color:#a31d15}
+#view .maplibregl-ctrl-attrib{background:#f0dfb3cc}
+#sure{border:5px double var(--ink)}
+/* Ruled border in alternating bars, like the degree scale around old charts. */
+#paper::after{content:"";position:absolute;inset:3px;border:1.5px solid #2d1a0c;box-shadow:inset 0 0 0 5px #ecd7a5,inset 0 0 0 6.5px #2d1a0c}
+#paper::before{content:"";position:absolute;inset:4.5px;z-index:1;background:var(--h) 0 0/100% 5px,var(--h) 0 100%/100% 5px,var(--v) 0 0/5px 100%,var(--v) 100% 0/5px 100%;background-repeat:no-repeat;--h:repeating-linear-gradient(90deg,#2d1a0c 0 24px,#0000 24px 48px);--v:repeating-linear-gradient(#2d1a0c 0 24px,#0000 24px 48px)}
+/* Paper grain and dark worn edges over the map. */
+#paper{background:radial-gradient(ellipse at center,transparent 50%,light-dark(#6b3f1466,#1a0d05cc) 118%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0125 .02' numOctaves='5' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .2 0 0 0 0 .06 1 0 0 0 -.36'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23f)'/%3E%3C/svg%3E")}
+}
+@media (prefers-color-scheme:dark){[data-skin=ship] #view .maplibregl-canvas{filter:brightness(.82) saturate(.95)}}
+.me{z-index:2}.cross{z-index:1}
