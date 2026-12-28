@@ -3,52 +3,31 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Field compass</title>
 <meta name="claude:search" content="A phone compass and GPS readout. Shows a turning compass dial with heading, plus latitude, longitude, altitude and accuracy, with unit switches and a copy button.">
-<meta name="theme-color" content="#f6c800" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0c3135" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#e4cc97" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1f130b" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="app.webmanifest">
 <link rel="icon" href="compass-192.png">
 <link rel="apple-touch-icon" href="compass-192.png">
-<style>
-:root{color-scheme:light dark;--top:light-dark(#f6c800,#0c3135);--bg:light-dark(#fff,#071f22);--ink:light-dark(#15150f,#eef5f3);--soft:light-dark(#5a594c,#a5bfbc);--line:light-dark(#d9d8cf,#24484c);--dial:light-dark(#fff,#123f44);--north:light-dark(#d3202a,#ff6b61)}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Roboto,system-ui,sans-serif;font-variant-numeric:tabular-nums}
-button,input{font:inherit;color:inherit}
-button{min-height:48px;padding:0 18px;border:2px solid var(--ink);border-radius:8px;background:none;font-weight:600;cursor:pointer}
-:focus-visible{outline:3px solid var(--north);outline-offset:2px}
-.top{background:var(--top);padding:calc(18px + env(safe-area-inset-top,0px)) 16px 24px;text-align:center}
-#deg{font-size:64px;font-weight:800;line-height:1;margin:0}
-#dir{font-size:20px;font-weight:600;margin:4px 0 12px}
-#dialbox{width:min(76vw,340px);margin:auto}
-#dialbox svg{display:block;width:100%}
-#start{background:var(--ink);color:var(--bg);width:min(100%,340px);margin-top:16px}
-#cnote{margin:12px auto 0;max-width:34em}
-main{max-width:560px;margin:auto;padding:20px 16px calc(40px + env(safe-area-inset-bottom,0px))}
-dl{margin:0}
-dl div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
-dt{color:var(--soft)}dd{margin:0;font-size:24px;font-weight:600;text-align:right}
-#alt{font-size:36px;font-weight:800}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
-#gnote{margin:0 0 6px;font-weight:600}
-label{display:block;margin-top:24px;font-weight:600}
-input{width:100%;height:48px;margin-top:6px;padding:0 12px;font-size:16px;border:2px solid var(--line);border-radius:8px;background:var(--bg)}
-.hint{color:var(--soft);font-size:15px;margin:8px 0 0}
-[hidden]{display:none!important}
-</style></head><body>
+<link rel="stylesheet" href="themes.css">
+<script src="themes.js"></script></head><body>
 <section class="top">
+<svg id="rhumb" viewBox="-700 -700 1400 1400" aria-hidden="true"></svg>
+<button id="menu" aria-label="Settings" aria-haspopup="dialog"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 7H25M3 14H25M3 21H25" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
+<h1>Field compass</h1>
 <p id="deg">--°</p><p id="dir">Compass off</p>
-<div id="dialbox"><svg viewBox="-110 -114 220 224" role="img" aria-label="Compass dial"><circle r="106" fill="var(--dial)" stroke="var(--ink)" stroke-width="3"/><g id="dial"></g><path d="M0-97 -8-113H8Z" fill="var(--ink)"/><circle r="4" fill="var(--ink)"/></svg></div>
+<div id="dialbox"><svg id="compass" role="img" aria-label="Compass dial"><g id="face"></g><g id="dial"></g><g id="cap"></g></svg></div>
 <button id="start">Start compass and GPS</button>
 <p id="cnote" role="status"></p>
 </section>
 <main>
-<p id="gnote" role="status">Tap Start, then allow location.</p>
+<section class="log"><header><div><h2>Ship’s log</h2><p id="gnote" role="status">Tap Start, then allow location.</p></div><svg viewBox="0 0 120 84" aria-hidden="true" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 48 22 66H92L108 42 96 46 92 52H26Z" fill="var(--ink)"/><path d="M34 52V14M60 52V6M84 50V16M12 48-0 40"/><path d="M24 20Q34 23 44 20Q50 30 43 38Q33 35 23 38Q29 29 24 20ZM48 11Q60 15 72 11Q79 24 71 34Q60 30 47 34Q54 23 48 11ZM76 21Q84 24 92 21Q97 29 91 36Q84 34 75 36Q80 29 76 21ZM30 45Q21 44 5 41L31 24" fill="var(--bg)"/><path d="M60 6Q68 1 74 5Q68 8 60 10M34 14Q40 10 45 13M84 16Q90 12 95 15" fill="var(--north)" stroke="var(--north)"/><path d="M2 72Q10 66 18 72T34 72 50 72 66 72 82 72 98 72 114 72M14 79Q22 73 30 79T46 79 62 79 78 79 94 79"/></svg></header>
 <dl>
 <div><dt>Altitude</dt><dd id="alt">--</dd></div>
 <div><dt>Latitude</dt><dd id="lat">--</dd></div>
 <div><dt>Longitude</dt><dd id="lon">--</dd></div>
 <div><dt>Position accuracy</dt><dd id="acc">--</dd></div>
 <div><dt>Altitude accuracy</dt><dd id="aacc">--</dd></div>
-</dl>
+</dl></section>
 <div class="row"><button id="fmt">Show DMS</button><button id="unit">Show feet</button></div>
 <div class="row" style="grid-template-columns:1fr"><button id="copy" disabled>Copy coordinates</button></div>
 <label for="off">Altitude correction, in metres</label>
@@ -56,18 +35,28 @@ input{width:100%;height:48px;margin-top:6px;padding:0 12px;font-size:16px;border
 <p class="hint">Phone GPS altitude can differ from height above sea level by tens of metres. At a place whose altitude you know, enter the difference here (for example -25). It is remembered.</p>
 <p class="hint">Heading is measured from magnetic north. Keep away from metal, magnets and magnetic cases.</p>
 </main>
+<dialog id="settings" aria-labelledby="stitle"><header><h2 id="stitle">Settings</h2><button id="close" aria-label="Close settings"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 3 19 19M19 3 3 19" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button></header>
+<fieldset id="themes"><legend>Theme</legend></fieldset></dialog>
 <script>
 {
 const $=i=>document.getElementById(i),R=Math.PI/180,norm=d=>((d%360)+360)%360;
 const names=['North','North-east','East','South-east','South','South-west','West','North-west'];
 let store={};try{store=JSON.parse(localStorage.fieldCompass||'{}')||{}}catch{}
 const save=()=>{try{localStorage.fieldCompass=JSON.stringify(store)}catch{}};
-let s='';
-for(let a=0;a<360;a+=5){const m=a%30===0;s+=`<path d="M0-100V${m?-88:-94}" transform="rotate(${a})" stroke="var(--ink)" stroke-width="${m?2.5:1}"/>`;
- if(m&&a%90)s+=`<text transform="rotate(${a})" y="-74" text-anchor="middle" font-size="11" fill="var(--soft)">${a}</text>`}
-['N','E','S','W'].forEach((c,i)=>s+=`<text transform="rotate(${i*90})" y="-64" text-anchor="middle" font-size="25" font-weight="800" fill="var(--${i?'ink':'north'})">${c}</text>`);
-s+='<path d="M0-54 11 0H-11Z" fill="var(--north)"/><path d="M0 54 11 0H-11Z" fill="var(--soft)"/>';
-$('dial').innerHTML=s;
+// Themes
+function skin(name){
+ const t=THEMES[name];document.documentElement.dataset.skin=name;
+ $('compass').setAttribute('viewBox',t.view);
+ $('face').innerHTML=t.face('m');$('dial').innerHTML=t.dial();$('cap').innerHTML=t.cap('m');
+ document.querySelectorAll('meta[name=theme-color]').forEach((m,i)=>m.content=t.bar[i])}
+const current=document.documentElement.dataset.skin;
+$('themes').insertAdjacentHTML('beforeend',Object.entries(THEMES).map(([k,t])=>`<label><svg viewBox="${t.view}" style="${t.preview||''}" aria-hidden="true">${t.face('p-'+k)}${t.dial()}${t.cap('p-'+k)}</svg><span><b>${t.name}</b><small>${t.about}</small></span><input type="radio" name="theme" id="theme-${k}" value="${k}"${k===current?' checked':''}></label>`).join(''));
+$('themes').onchange=e=>{store.theme=e.target.value;save();skin(store.theme)};
+$('menu').onclick=()=>$('settings').showModal();
+$('close').onclick=()=>$('settings').close();
+$('settings').onclick=e=>{if(e.target===$('settings')&&e.clientX>$('settings').getBoundingClientRect().right)$('settings').close()};
+skin(current);
+$('rhumb').innerHTML=Array.from({length:32},(_,i)=>`<path d="M0 0V-700" transform="rotate(${i*11.25})" stroke="var(--rhumb)" stroke-width="${i%4?.7:1.3}"/>`).join('');
 
 // Direction the user faces, whether the phone is flat or upright, in any screen rotation.
 function heading(al,be,ga,scr){

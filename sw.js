@@ -1,7 +1,7 @@
 // Opens from the saved copy at once, then refreshes that copy when online.
 // Network requests skip the browser's own cache so updates are never stale.
-const CACHE = 'field-compass-v4';
-const FILES = ['./', 'index.html', 'app.webmanifest', 'compass-192.png', 'compass-512.png'];
+const CACHE = 'field-compass-v5';
+const FILES = ['./', 'index.html', 'themes.css', 'themes.js', 'fell.woff2', 'pirata.woff2', 'caslon.woff2', 'app.webmanifest', 'compass-192.png', 'compass-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE)
