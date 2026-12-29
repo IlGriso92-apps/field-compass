@@ -1,11 +1,11 @@
 // Best path to the X along real streets and trails, from Valhalla (FOSSGIS server, OpenStreetMap data).
 // A free shared service, so ask rarely: for a new X, a change of travel, or after leaving the path.
 const URL_ = 'https://valhalla1.openstreetmap.de/route?json=';
-export const PATH = {line: null, goal: null, by: 'foot', metres: 0, seconds: 0, state: '', // state: '', 'wait', 'none', 'far', 'fail'
+export const PATH = {line: null, goal: null, start: null, by: 'foot', metres: 0, seconds: 0, state: '', // state: '', 'wait', 'none', 'far', 'fail'
   chosen: false};
-const same = (a, b) => a && b && a[0] === b[0] && a[1] === b[1];
+const same = (a, b) => a === b || !!a && !!b && a[0] === b[0] && a[1] === b[1];
 try { const p = JSON.parse(localStorage.fieldPath || 'null'); if (p && Array.isArray(p.line) && p.line.length > 1) Object.assign(PATH, p); } catch {}
-const save = () => { try { const {line, goal, by, metres, seconds, chosen} = PATH; line ? localStorage.fieldPath = JSON.stringify({line, goal, by, metres, seconds, chosen}) : delete localStorage.fieldPath; } catch {} };
+const save = () => { try { const {line, goal, start, by, metres, seconds, chosen} = PATH; line ? localStorage.fieldPath = JSON.stringify({line, goal, start, by, metres, seconds, chosen}) : delete localStorage.fieldPath; } catch {} };
 
 // Valhalla packs lines as text: differences between points, in millionths of a degree.
 export function unpack(s) {
@@ -22,20 +22,24 @@ export function ahead(p) {
     if (d < best) { best = d; at = i; spot = q; }
   }
   const line = [spot, ...L.slice(at + 1)]; let metres = 0;
-  for (let i = 1; i < line.length; i++) metres += TRAIL.dist(line[i - 1], line[i]);
-  return {off: TRAIL.dist(p, spot), line, metres, seconds: PATH.metres ? PATH.seconds * metres / PATH.metres : 0};
+  for (let i = 1; i < line.length; i++) metres += GEO.dist(line[i - 1], line[i]);
+  return {off: GEO.dist(p, spot), line, metres, seconds: PATH.metres ? PATH.seconds * metres / PATH.metres : 0};
 }
 let job = null, asked = 0, retry = 0;
-export function forget() { job?.abort(); job = null; retry = 0; Object.assign(PATH, {line: null, goal: null, state: '', chosen: false}); save(); }
+export function forget() { job?.abort(); job = null; retry = 0; Object.assign(PATH, {line: null, goal: null, start: null, state: '', chosen: false}); save(); }
+// For a shared voyage, whose way of travel is already chosen.
+export function seed(goal, start, by) { forget(); if (by) Object.assign(PATH, {goal, start, by, chosen: true}); }
 export function travel(by) { job?.abort(); job = null; retry = 0; Object.assign(PATH, {by, chosen: true, line: null, state: ''}); }
 // Called with every position. Returns true when it started a request; then() runs once it is answered.
-export function plan(from, accuracy, goal, then) {
-  if (!same(PATH.goal, goal)) { forget(); PATH.goal = goal; }
+// start = a chosen start, whose path never changes, or null when from is the user's own position.
+export function plan(from, accuracy, goal, start, then) {
+  if (!same(PATH.goal, goal) || !same(PATH.start || null, start)) { forget(); PATH.goal = goal; PATH.start = start; }
   if (job || accuracy > 200 || PATH.state === 'none' || PATH.state === 'far') return false;
   const now = Date.now();
   if (now < retry) return false;
+  if (PATH.line && start) return false;
   if (PATH.line) { const {off} = ahead(from); if (off < Math.max(PATH.by === 'car' ? 120 : 60, accuracy * 2) || now - asked < 30000) return false; }
-  if (!PATH.chosen) PATH.by = TRAIL.dist(from, goal) > 10000 ? 'car' : 'foot';
+  if (!PATH.chosen) PATH.by = GEO.dist(from, goal) > 10000 ? 'car' : 'foot';
   const own = job = new AbortController(), late = setTimeout(() => own.abort('slow'), 15000), place = p => ({lon: +p[0].toFixed(5), lat: +p[1].toFixed(5)});
   asked = now; if (!PATH.line) PATH.state = 'wait';
   const ask = {locations: [place(from), place(goal)], costing: PATH.by === 'car' ? 'auto' : 'pedestrian', directions_type: 'none', units: 'kilometers', ...(PATH.by === 'foot' && {costing_options: {pedestrian: {max_hiking_difficulty: 2}}})};

@@ -9,14 +9,16 @@ The dial shows magnetic north. The map and the marked X are corrected to true no
 
 ## Map
 
-The map needs a connection for new areas; areas already viewed stay available offline. It loads map data for the area on screen from [OpenFreeMap](https://openfreemap.org) (data © OpenStreetMap contributors). Searches go to [Photon](https://photon.komoot.io), with your position rounded to about 1 km so nearby places come first. The path to the X comes from [Valhalla](https://valhalla.openstreetmap.de) on the FOSSGIS server, which receives your position and the X. The trail and the X stay on the phone. The trail records only while the app is open.
+The map needs a connection for new areas; areas already viewed stay available offline. It loads map data for the area on screen from [OpenFreeMap](https://openfreemap.org) (data © OpenStreetMap contributors). Searches go to [Photon](https://photon.komoot.io), with your position rounded to about 1 km so nearby places come first. The path to the X comes from [Valhalla](https://valhalla.openstreetmap.de) on the FOSSGIS server, which receives your position, or the start you chose, and the X. The start and the X are kept on the phone. Where you have been is not recorded. A shared link holds the start, the X and the way of travel after the `#`, which browsers do not send to the website.
 
 | File | What it holds |
 | --- | --- |
 | `ship.js`, `ship.css` | Drawings, wording, colours and type |
-| `trail.js`, `quest.js` | The path travelled, and the marked X |
+| `quest.js`, `geo.js` | The start and the marked X, and distances between points |
 | `map.js`, `map.css`, `chart.js` | The map view, and what shows at each zoom |
 | `path.js` | The best path to the X |
+| `link.js` | A voyage packed into a link, and `preview.jpg`, the picture chat apps show for it |
+| `share.js` | The picture of the map to share |
 | `seek.js` | Search for landmarks and addresses |
 | `ink.js`, `life.js` | The pen that draws everything, and where creatures live |
 

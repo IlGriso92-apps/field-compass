@@ -3,6 +3,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Field compass</title>
 <meta name="claude:search" content="A phone compass and GPS readout. Shows a turning compass dial with heading, plus latitude, longitude, altitude and accuracy, with unit switches and a copy button.">
+<meta name="description" content="A hand-drawn treasure map with compass and GPS.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Field compass">
+<meta property="og:title" content="A treasure map for you">
+<meta property="og:description" content="Open it to see the route on a hand-drawn chart, with compass and GPS.">
+<meta property="og:image" content="https://ilgriso92-apps.github.io/field-compass/preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#e4cc97" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1f130b" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="app.webmanifest">
@@ -12,7 +22,7 @@
 <link rel="stylesheet" href="map.css">
 <script src="ship.js"></script>
 <script src="north.js"></script>
-<script src="trail.js"></script>
+<script src="geo.js"></script>
 <script src="quest.js"></script></head><body>
 <section class="top">
 <h1>Field compass</h1>
@@ -40,20 +50,21 @@
 </main>
 <section id="view" aria-label="Map" hidden>
 <div id="chart"></div><div id="paper"></div>
-<div id="tools"><button id="rose" aria-label="Turn the map the way you face"><span></span></button><button id="locate" aria-label="Centre on my position"><svg viewBox="0 0 28 28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="14" cy="14" r="7.5"/><path d="M14 2V6.5M14 21.5V26M2 14H6.5M21.5 14H26"/><circle cx="14" cy="14" r="2" fill="currentColor"/></svg></button></div>
+<div id="tools"><button id="rose" aria-label="Turn the map the way you face"><span></span></button><button id="locate" aria-label="Centre on my position"><svg viewBox="0 0 28 28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="14" cy="14" r="7.5"/><path d="M14 2V6.5M14 21.5V26M2 14H6.5M21.5 14H26"/><circle cx="14" cy="14" r="2" fill="currentColor"/></svg></button><button id="send" aria-label="Share this map"><svg viewBox="0 0 28 28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9.5 12.4 18.5 7.6M9.5 15.6 18.5 20.4"/><g fill="currentColor"><circle cx="7" cy="14" r="2.6"/><circle cx="21" cy="6.5" r="2.6"/><circle cx="21" cy="21.5" r="2.6"/></g></svg></button></div>
 <div id="dock"><button id="cast">Start GPS</button>
 <button id="badge" aria-expanded="false" aria-controls="plate"><svg id="hand" viewBox="-24 -24 48 48" aria-hidden="true" hidden><path d="M0-21 13 17 0 9-13 17Z" fill="var(--north)" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/></svg><span id="cx" aria-hidden="true"></span><b id="leg"></b></button></div>
 <div id="tip" role="status" hidden><span id="tiptext"></span><button id="stop">Cancel</button></div>
 <div id="plate" role="dialog" aria-labelledby="ptitle" hidden>
 <header><div><h2 id="ptitle"></h2><p id="way"></p></div><button id="shut" aria-label="Close"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 4 18 18M18 4 4 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></header>
+<div id="ends" role="group" aria-label="Start and destination"><button id="from"><i>From</i><b></b></button><button id="to"><i>To</i><b></b></button></div>
 <form id="seek" role="search"><input id="q" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="words" maxlength="120" placeholder="Search a landmark or address" aria-label="Search a landmark or address"></form>
 <p id="note" role="status" hidden></p><ul id="hits" hidden></ul>
 <div id="by" role="group" aria-label="Path to the treasure"><button id="foot">On foot</button><button id="car">By car</button><p id="path" role="status"></p></div>
-<div class="acts"><button id="mark"></button><button id="unmark">Remove</button></div>
-<div class="acts log2"><span id="gone"></span><button id="wipe">Clear trail</button></div></div>
+<div class="acts"><button id="mark"></button><button id="unmark">Remove</button></div></div>
 <p id="fail" role="status" hidden></p>
 </section>
-<dialog id="sure" aria-labelledby="sureq"><form method="dialog"><p id="sureq"></p><div class="acts"><button value="no">Keep it</button><button value="yes">Clear trail</button></div></form></dialog>
+<dialog id="post" aria-label="Share this map"><img id="shot" alt="Picture of the map"><p id="tell" role="status"></p><div class="acts"><button id="lone">Link only</button><button id="pass"></button></div><button id="keep">Cancel</button></dialog>
+<dialog id="swap" aria-labelledby="swapq"><form method="dialog"><h2 id="swapq">A shared voyage</h2><p id="swapt"></p><div class="acts"><button value="no">Keep mine</button><button value="yes">Open it</button></div></form></dialog>
 <nav id="tabs" aria-label="Views"><button id="tab-compass" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 5 15 12 12 19 9 12Z" fill="currentColor"/></svg>Compass</button><button id="tab-map"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M2.5 6 8.5 3.5 15.5 6 21.5 3.5V18L15.5 20.5 8.5 18 2.5 20.5Z"/><path d="M6 14 8 12M10.5 11.5 12.5 12.5M15 9 18.5 12.5M18.5 9 15 12.5"/></svg>Map</button></nav>
 <script>
 {
@@ -116,7 +127,7 @@ function gps(){
  if(!isSecureContext||!navigator.geolocation){$('gnote').textContent='GPS needs this page to be opened from an https:// address.';return}
  $('gnote').textContent='Finding satellites. Go outside for the best result.';
  let first=true;
- navigator.geolocation.watchPosition(p=>{NAV.pos=pos=p.coords;first=false;decl=declination(pos.latitude,pos.longitude);if(target!==null)NAV.facing=norm(shown+decl);QUEST.check(pos);quest();TRAIL.add(pos.longitude,pos.latitude,pos.accuracy,pos.speed,Date.now());dispatchEvent(new Event('fix'));
+ navigator.geolocation.watchPosition(p=>{NAV.pos=pos=p.coords;first=false;decl=declination(pos.latitude,pos.longitude);if(target!==null)NAV.facing=norm(shown+decl);QUEST.check(pos);quest();dispatchEvent(new Event('fix'));
   $('gnote').textContent=pos.altitude==null?'Position found. Altitude needs a clear view of the sky.':'Live, updated '+new Date(p.timestamp).toLocaleTimeString();show()},
  e=>{if(e.code===1){$('gnote').textContent='Location is blocked. Allow it in the browser’s site settings, then reload.'}
   else $('gnote').textContent=first?'No position yet. Turn on location and move outside.':'Signal lost. Showing the last known position.'},
@@ -151,7 +162,10 @@ async function open(map){
  try{chart??=import('./map.js');(await chart).shown();$('fail').hidden=true}
  catch(e){console.error(e);chart=null;$('fail').hidden=false;$('fail').textContent='The map could not load. Check your connection, then tap Map again.'}}
 $('quest').onclick=$('tab-map').onclick=()=>open(true);$('tab-compass').onclick=()=>open(false);
-if(store.map)open(true);
+// A shared link holds a voyage, which the map reads.
+const shared=()=>/[#&]to=/.test(location.hash);
+if(store.map||shared())open(true);
+addEventListener('hashchange',()=>{if(shared())open(true)});
 if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script></body></html>

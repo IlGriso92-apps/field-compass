@@ -154,6 +154,13 @@ export const ART = {
     p.line(hull, 1, {fill: ink, rough: .3});
     p.line('M4 71.5q4-3.5 8 0t8 0 8 0 8 0 8 0 8 0 8 0 8 0 8 0', 1.1, {rough: .3});
   }],
+  // The chosen start of a voyage.
+  anchor: [40, 46, p => {
+    const ring = 'M20 4.5a3.6 3.6 0 1 0 .1 0Z', body = 'M20 12V39', stock = 'M11 17H29', arms = 'M5 27Q7 39 20 41Q33 39 35 27', flukes = ['M5 23L2.5 32.5L11 30Z', 'M35 23L37.5 32.5L29 30Z'];
+    p.edge([ring, body, stock, arms, ...flukes].join(''));
+    p.line(ring, 2, {rough: .2}); p.line(body, 3.4, {rough: .25}); p.line(stock, 3, {rough: .25}); p.line(arms, 3.4, {rough: .25});
+    for (const d of flukes) p.line(d, 1, {fill: p.c.ink, rough: .2});
+  }],
   spot: [10, 10, p => p.line('M3 5a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0', 1.1, {fill: true, rough: .3})],
 };
 // Repeating textures: [size, draw]. Marks keep clear of the edges so tiles join invisibly.
@@ -168,7 +175,7 @@ const TILE = {
   hatch: [96, (p, r) => { for (let i = 0; i < 16; i++) { const o = i * 6 + (r() - .5) * 1.6, w = .6 + r() * .35, s = r() * 1e6 | 0; for (const k of [-96, 0]) { p.r = random(s); p.line(`M${o + k} 97L${o + k + 98}-1`, w, {rough: .5, ends: false, alpha: .75}); } } }],
 };
 // Strokes for lines on the map: [height of the band the pen wanders in, thickness, waver, pen lifts]
-const STROKE = {pen: [7, 1.25, 1.1], fine: [6, .8, 1], bold: [8, 2.1, 1.1], ripple: [6, .85, 1.1, 5], path: [6, 1.2, .8, 24], border: [8, 1.6, .7, 12], river: [8, 1.7, 1.4], route: [9, 3.6, .8, 13], trail: [10, 4.4, .9], rail: [12, 1, .5]};
+const STROKE = {pen: [7, 1.25, 1.1], fine: [6, .8, 1], bold: [8, 2.1, 1.1], ripple: [6, .85, 1.1, 5], path: [6, 1.2, .8, 24], border: [8, 1.6, .7, 12], river: [8, 1.7, 1.4], route: [9, 3.6, .8, 13], rail: [12, 1, .5]};
 export const band = id => STROKE[id][0];
 // Textures are kept at 2x to save memory; drawings are sharper.
 export const ratio = id => id.startsWith('tile') ? 2 : 3;
